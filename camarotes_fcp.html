@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camarotes FCP - Sistema de Gestão de Bilhetes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --porto-blue: #003366;
+            --porto-light-blue: #004d99;
+            --porto-gold: #ffc107;
+            --hyundai-blue: #003DA5;
+            --white: #ffffff;
+            --gray-light: #f5f5f5;
+            --gray-medium: #e0e0e0;
+            --gray-dark: #333333;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --pending: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--porto-blue) 0%, #001a4d 100%);
+            color: var(--gray-dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 51, 102, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-content img {
+            height: 60px !important;
+            width: auto !important;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .header-info h1 {
+            font-size: 24px;
+            color: var(--porto-blue);
+            margin-bottom: 5px;
+        }
+
+        .header-info p {
+            color: var(--pending);
+            font-size: 13px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .user-badge {
+            background: var(--porto-blue);
+            color: var(--white);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tabs button {
+            padding: 12px 24px;
+            background: var(--white);
+            color: var(--gray-dark);
+            border: 2px solid var(--gray-medium);
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs button:hover {
+            background: var(--gray-medium);
+        }
+
+        .nav-tabs button.active {
+            background: var(--porto-blue);
+            color: var(--white);
+            border-color: var(--porto-blue);
+        }
+
+        .nav-tabs button:disabled {
+            display: none;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: var(--porto-blue);
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 3px solid var(--porto-gold);
+            padding-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--porto-blue), var(--porto-light-blue));
+            color: var(--white);
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 51, 102, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .game-card {
+            background: var(--white);
+            border: 2px solid var(--gray-medium);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            border-color: var(--porto-blue);
+            box-shadow: 0 8px 16px rgba(0, 51, 102, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .game-card.closed {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .game-card.closed:hover {
+            border-color: var(--gray-medium);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .game-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .status-open {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-closed {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .game-badge {
+            display: inline-block;
+            background: var(--porto-blue);
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .game-date {
+            color: var(--pending);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .game-vs {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--gray-dark);
+            margin-bottom: 12px;
+        }
+
+        .game-details {
+            color: var(--pending);
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--gray-dark);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--gray-medium);
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--porto-blue);
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--porto-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--porto-light-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 51, 102, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-disabled {
+            background: var(--gray-medium);
+            color: var(--pending);
+            cursor: not-allowed;
+        }
+
+        .btn-disabled:hover {
+            background: var(--gray-medium);
+            transform: none;
+        }
+
+        .request-item {
+            background: var(--gray-light);
+            border-left: 5px solid var(--porto-gold);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .request-item.approved {
+            border-left-color: var(--success);
+            background: #f0f8f0;
+        }
+
+        .request-item.rejected {
+            border-left-color: var(--danger);
+            background: #f8f0f0;
+        }
+
+        .request-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .request-info h4 {
+            color: var(--gray-dark);
+            margin-bottom: 5px;
+        }
+
+        .request-info p {
+            color: var(--pending);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .request-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .request-actions button {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-content h2 {
+            color: var(--porto-blue);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--porto-gold);
+            padding-bottom: 10px;
+        }
+
+        .modal-content p {
+            color: var(--pending);
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            justify-content: flex-end;
+        }
+
+        .close {
+            color: var(--pending);
+            float: right;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: var(--gray-dark);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--pending);
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--gray-dark);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filters select {
+            padding: 10px 15px;
+            border: 2px solid var(--gray-medium);
+            border-radius: 5px;
+            font-size: 14px;
+            background: var(--white);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-content {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCACjBJ4DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigAooooAKKKKACiiigBKWuU1z4h+GPD5aO91SJrhcgwQfvXz6EL90/wC9ivOtZ+PMzbk0TSVQfwzXrZP/AHwp4/76Nawo1J7IylWhHdnt9Z2o67pWkKG1LUbS0B6efMqE/QE818x6t8RPFmsEi41q4jjJ/wBXbHyVx6fLgkfXNcuzFmLMSWJySeorpjgn9pmEsUvso+ltQ+MPg+yDCK8nvHHVbaBv5ttB/OuYvvj7bqxGn6DLIvZ7i4CF/vkA/wA68PozW8cJSW+pk8TNnp918c/E0zMLe0023Q/d/duzD8S2D+VYlx8VvGlwTnWTGp/hjgjXH47c/rXF0VoqNNbRM3Vm+pvTeNPFFw+ZPEOp9MYW6dR+QIFUZtc1e4BE+q30uTk77h25/E1QxSVajFbInmb6kksskz75ZHkbpudiTUdb2heENf8AEnzaVpk08QODMcJGPX5mwM+w5rrovgb4qkTLXOlxn+6875/RDUyrQjo2NU5y1SPM6nivLqFNkVzNGv8AdRyBXpP/AAonxT/z/aR/3+l/+N0xvgb4qUHFzpTY7Cd+fzSp+sUu5XsanY4ePxPr8JJi1zU0J/u3cg/rV+1+IPi20x5fiC+bH/PWXzP/AELNblx8GfGMIOy0tp+M4juVGfb5sVnz/C/xpbqS+gzEf9M5Y3/9BY0c9GXVBy1F0ZctPjB4ztmzJfw3I/uzWyf+ygGt6z+POsx/8f2kWM4/6Ys8R/UtXntz4V8RWm77RoWpRBerNavj88YrJZWRirKVZTggjBBo9jSl0Qe0qR6nvdh8edFlVRf6XfWznr5RWVR+JKn9K6rT/id4P1JtsWtwRNjkXIaHH4sAP1r5YpcVlLB03toaLEzW59n29zBdRLLbzRzRt0eNgyn8RUv4V8aWeo3umzedY3lxay/34JWRvzBrstI+L/i7S9qy3cV/EONt3Hk/99Lhs/UmsJYOS+F3NY4qL3R9NUV5Novx10i7Kx6vY3Fg548yM+dGPc4ww/AGvRdJ8QaTrsHm6XqNvdKACwicFlz/AHl6r+IrmnSnD4kdEakZbM1aKKKgsKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBKhnuIraF5p5UiiQbnd2Cqo9ST0rhfGPxV0fwu0lnbAX+prwYY2wkZ/227H2GT64rwnxJ4z1zxXPv1S7LQg5S2j+WJPovf6nJ966KWGnPV6IwqV4w0WrPZvEvxp0XSy9vpETancrx5gOyEH/e6t+AwfWvIvEHxD8S+JN6XeotDbNwba2/dx49Djlh/vE1y4NbWg+Etd8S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" alt="Hyundai Logo" style="height: 60px; width: auto; margin-right: 15px;">
+                <div class="header-info">
+                    <h1>Camarotes FCP</h1>
+                    <p>Sistema de Gestão de Bilhetes</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="user-badge" id="userBadge">Participante</div>
+            </div>
+        </header>
+
+        <div class="nav-tabs" id="navTabs">
+            <button class="active" onclick="switchTab('games')">Jogos Disponíveis</button>
+            <button id="adminBtn" onclick="switchTab('admin')" disabled>Adicionar Novo Jogo</button>
+            <button id="ceoBtn" onclick="switchTab('requests')" disabled>Pedidos de Bilhetes</button>
+        </div>
+
+        <!-- GAMES TAB -->
+        <div id="games" class="content active">
+            <div class="card">
+                <h2>Disponibilidade de Jogos</h2>
+                
+                <div class="filters">
+                    <select id="filterMonth" onchange="renderGames()">
+                        <option value="">Todos os meses</option>
+                        <option value="1">Janeiro</option>
+                        <option value="2">Fevereiro</option>
+                        <option value="3">Março</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Maio</option>
+                        <option value="6">Junho</option>
+                        <option value="7">Julho</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Setembro</option>
+                        <option value="10">Outubro</option>
+                        <option value="11">Novembro</option>
+                        <option value="12">Dezembro</option>
+                    </select>
+
+                    <select id="filterType" onchange="renderGames()">
+                        <option value="">Todas as modalidades</option>
+                        <option value="Futebol">Futebol</option>
+                        <option value="Andebol">Andebol</option>
+                        <option value="Voleibol">Voleibol</option>
+                        <option value="Basquetebol">Basquetebol</option>
+                    </select>
+
+                    <select id="filterStatus" onchange="renderGames()">
+                        <option value="">Todos os status</option>
+                        <option value="open">Sorteio Aberto</option>
+                        <option value="closed">Sorteio Terminado</option>
+                    </select>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>Total de Jogos</h3>
+                        <div class="value" id="totalGames">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Sorteios Abertos</h3>
+                        <div class="value" id="openGames">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Lugares Disponíveis</h3>
+                        <div class="value" id="totalSeats">0</div>
+                    </div>
+                </div>
+
+                <div class="games-grid" id="gamesGrid">
+                    <div class="empty-state">
+                        <h3>Nenhum jogo adicionado</h3>
+                        <p>Os jogos aparecerão aqui quando forem adicionados</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REQUESTS TAB (CEO) -->
+        <div id="requests" class="content">
+            <div class="card">
+                <h2>Pedidos de Bilhetes</h2>
+                
+                <div class="filters">
+                    <select id="filterRequestStatus" onchange="renderRequests()">
+                        <option value="">Todos os status</option>
+                        <option value="pending">Pendente</option>
+                        <option value="approved">Aprovado</option>
+                        <option value="rejected">Rejeitado</option>
+                    </select>
+                </div>
+
+                <div id="requestsList" class="requests-list">
+                    <div class="empty-state">
+                        <h3>Nenhum pedido</h3>
+                        <p>Os pedidos aparecerão aqui</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN TAB -->
+        <div id="admin" class="content">
+            <div class="card">
+                <h2>Adicionar Novo Jogo</h2>
+                
+                <form id="gameForm" onsubmit="addGame(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gameDate">Data do Jogo *</label>
+                            <input type="date" id="gameDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gameTime">Hora *</label>
+                            <input type="time" id="gameTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="opponent">Adversário *</label>
+                            <input type="text" id="opponent" placeholder="Ex: Benfica" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gameType">Modalidade *</label>
+                            <select id="gameType" required>
+                                <option value="">Selecione...</option>
+                                <option value="Futebol">Futebol</option>
+                                <option value="Andebol">Andebol</option>
+                                <option value="Voleibol">Voleibol</option>
+                                <option value="Basquetebol">Basquetebol</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="seats">Número de Lugares *</label>
+                            <input type="number" id="seats" min="1" placeholder="Ex: 8" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Local *</label>
+                            <input type="text" id="location" placeholder="Ex: Estádio do Dragão" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Descrição (opcional)</label>
+                        <textarea id="description" placeholder="Notas adicionais..." style="resize: vertical; min-height: 100px;"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 15px; margin-top: 20px; font-size: 16px;">Adicionar Novo Jogo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Form Modal -->
+    <div id="requestModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRequestModal()">&times;</span>
+            <h2>Solicitar Bilhetes</h2>
+            <p id="modalGameInfo"></p>
+            
+            <form id="requestForm" onsubmit="submitRequest(event)">
+                <div class="form-group">
+                    <label for="requestName">Nome Completo *</label>
+                    <input type="text" id="requestName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="requestEmail">Email *</label>
+                    <input type="email" id="requestEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="requestSeats">Número de Bilhetes *</label>
+                    <input type="number" id="requestSeats" min="1" max="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="requestDept">Departamento/Entidade (opcional)</label>
+                    <input type="text" id="requestDept" placeholder="Ex: Comercial">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-danger" onclick="closeRequestModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Solicitar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let games = JSON.parse(localStorage.getItem('games')) || [];
+        let requests = JSON.parse(localStorage.getItem('requests')) || [];
+        let selectedGameId = null;
+
+        function getTokenFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('token');
+        }
+
+        function initializeUser() {
+            const token = getTokenFromURL();
+            
+            if (token === 'admin') {
+                currentUser = 'admin';
+                document.getElementById('userBadge').textContent = 'Admin';
+                document.getElementById('adminBtn').disabled = false;
+                document.getElementById('ceoBtn').disabled = true;
+            } else if (token === 'ceo') {
+                currentUser = 'ceo';
+                document.getElementById('userBadge').textContent = 'CEO';
+                document.getElementById('adminBtn').disabled = true;
+                document.getElementById('ceoBtn').disabled = false;
+            } else {
+                currentUser = 'participant';
+                document.getElementById('userBadge').textContent = 'Participante';
+                document.getElementById('adminBtn').disabled = true;
+                document.getElementById('ceoBtn').disabled = true;
+            }
+            
+            renderGames();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tabs button').forEach(el => el.classList.remove('active'));
+            
+            const content = document.getElementById(tab);
+            if (content && !content.parentElement.querySelector(`button[onclick*="'${tab}'"]`)?.disabled) {
+                content.classList.add('active');
+                event.target.classList.add('active');
+                
+                if (tab === 'requests') renderRequests();
+                if (tab === 'games') renderGames();
+            }
+        }
+
+        function isGameOpen(gameDate) {
+            const game = new Date(gameDate);
+            const today = new Date();
+            const diffDays = (game - today) / (1000 * 60 * 60 * 24);
+            return diffDays > 4;
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('pt-PT', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function renderGames() {
+            const month = document.getElementById('filterMonth').value;
+            const type = document.getElementById('filterType').value;
+            const status = document.getElementById('filterStatus').value;
+
+            let filtered = games.filter(game => {
+                const gameMonth = new Date(game.date).getMonth() + 1;
+                const matchMonth = !month || gameMonth == month;
+                const matchType = !type || game.type === type;
+                const isOpen = isGameOpen(game.date);
+                const matchStatus = !status || (status === 'open' && isOpen) || (status === 'closed' && !isOpen);
+                return matchMonth && matchType && matchStatus;
+            });
+
+            const grid = document.getElementById('gamesGrid');
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h3>Nenhum jogo encontrado</h3></div>';
+                updateStats([]);
+                return;
+            }
+
+            grid.innerHTML = filtered.map(game => {
+                const open = isGameOpen(game.date);
+                return `
+                    <div class="game-card ${!open ? 'closed' : ''}">
+                        <div class="game-status ${open ? 'status-open' : 'status-closed'}">
+                            ${open ? '✅ SORTEIO ABERTO' : '🔒 SORTEIO TERMINADO'}
+                        </div>
+                        <div class="game-badge">${game.type}</div>
+                        <div class="game-date">${formatDate(game.date)} • ${game.time}</div>
+                        <div class="game-vs">Porto vs ${game.opponent}</div>
+                        <div class="game-details">
+                            📍 ${game.location}<br>
+                            🎫 ${game.seats} lugares
+                        </div>
+                        ${game.description ? `<div class="game-details" style="color: var(--pending); font-size: 12px; margin-top: 10px;">📌 ${game.description}</div>` : ''}
+                        ${open ? `<button class="btn-primary" style="width: 100%; margin-top: 15px;" onclick="openRequestModal('${game.id}', '${game.opponent}', '${game.date}')">Solicitar Bilhetes</button>` : `<button class="btn-disabled" style="width: 100%; margin-top: 15px;" disabled>Sorteio Encerrado</button>`}
+                    </div>
+                `;
+            }).join('');
+
+            updateStats(filtered);
+        }
+
+        function updateStats(filtered) {
+            const open = filtered.filter(g => isGameOpen(g.date)).length;
+            const seats = filtered.reduce((sum, g) => sum + g.seats, 0);
+
+            document.getElementById('totalGames').textContent = filtered.length;
+            document.getElementById('openGames').textContent = open;
+            document.getElementById('totalSeats').textContent = seats;
+        }
+
+        function openRequestModal(gameId, opponent, gameDate) {
+            selectedGameId = gameId;
+            document.getElementById('modalGameInfo').textContent = `Porto vs ${opponent} - ${formatDate(gameDate)}`;
+            document.getElementById('requestModal').classList.add('active');
+            document.getElementById('requestForm').reset();
+        }
+
+        function closeRequestModal() {
+            document.getElementById('requestModal').classList.remove('active');
+            selectedGameId = null;
+        }
+
+        function submitRequest(event) {
+            event.preventDefault();
+            
+            const game = games.find(g => g.id === selectedGameId);
+            
+            const request = {
+                id: Date.now().toString(),
+                gameId: selectedGameId,
+                gameName: `Porto vs ${game.opponent}`,
+                gameDate: game.date,
+                name: document.getElementById('requestName').value,
+                email: document.getElementById('requestEmail').value,
+                seats: parseInt(document.getElementById('requestSeats').value),
+                department: document.getElementById('requestDept').value,
+                status: 'pending',
+                requestDate: new Date().toLocaleDateString('pt-PT')
+            };
+
+            requests.push(request);
+            localStorage.setItem('requests', JSON.stringify(requests));
+            
+            closeRequestModal();
+            alert('✅ Pedido enviado com sucesso! Aguarde resposta do CEO.');
+            renderGames();
+        }
+
+        function addGame(event) {
+            event.preventDefault();
+            
+            const game = {
+                id: Date.now().toString(),
+                date: document.getElementById('gameDate').value,
+                time: document.getElementById('gameTime').value,
+                opponent: document.getElementById('opponent').value,
+                type: document.getElementById('gameType').value,
+                seats: parseInt(document.getElementById('seats').value),
+                location: document.getElementById('location').value,
+                description: document.getElementById('description').value
+            };
+
+            games.push(game);
+            localStorage.setItem('games', JSON.stringify(games));
+            
+            event.target.reset();
+            alert('✅ Jogo adicionado com sucesso!');
+            renderGames();
+            switchTab('games');
+        }
+
+        function renderRequests() {
+            const status = document.getElementById('filterRequestStatus').value;
+            let filtered = requests;
+
+            if (status) {
+                filtered = requests.filter(r => r.status === status);
+            }
+
+            const list = document.getElementById('requestsList');
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty-state"><h3>Nenhum pedido encontrado</h3></div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(request => `
+                <div class="request-item ${request.status === 'approved' ? 'approved' : request.status === 'rejected' ? 'rejected' : ''}">
+                    <div class="request-info">
+                        <h4>${request.gameName}</h4>
+                        <p><strong>${request.name}</strong> (${request.email})</p>
+                        <p>📅 ${formatDate(request.gameDate)} | 🎫 ${request.seats} bilhetes | ${request.department ? `🏢 ${request.department}` : ''}</p>
+                        <p style="font-size: 12px;">Solicitado em: ${request.requestDate}</p>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-end;">
+                        <span class="request-status status-${request.status}">${request.status === 'pending' ? '⏳ Pendente' : request.status === 'approved' ? '✅ Aprovado' : '❌ Rejeitado'}</span>
+                        ${request.status === 'pending' ? `
+                            <div class="request-actions">
+                                <button class="btn-success" onclick="updateRequestStatus('${request.id}', 'approved')">Aprovar</button>
+                                <button class="btn-danger" onclick="updateRequestStatus('${request.id}', 'rejected')">Rejeitar</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateRequestStatus(requestId, newStatus) {
+            const request = requests.find(r => r.id === requestId);
+            if (request) {
+                request.status = newStatus;
+                localStorage.setItem('requests', JSON.stringify(requests));
+                renderRequests();
+                alert(`✅ Pedido ${newStatus === 'approved' ? 'aprovado' : 'rejeitado'}!`);
+            }
+        }
+
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('requestModal');
+            if (e.target === modal) {
+                closeRequestModal();
+            }
+        });
+
+        initializeUser();
+    </script>
+</body>
+</html>
